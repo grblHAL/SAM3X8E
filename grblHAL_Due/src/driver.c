@@ -1239,7 +1239,7 @@ static void mpg_select (void *data)
 {
     stream_mpg_enable(DIGITAL_IN(MPG_MODE_PORT, MPG_MODE_PIN) == 0);
 
-    hal.port.register_interrupt_handler(mpg_port, mpg_pin->mode.irq_mode = sys.mpg_mode ? IRQ_Mode_Rising : IRQ_Mode_Falling, aux_irq_handler);
+    ioport_enable_irq(mpg_port, mpg_pin->mode.irq_mode = sys.mpg_mode ? IRQ_Mode_Rising : IRQ_Mode_Falling, aux_irq_handler);
 
 //    PIO_EnableInterrupt(mpg_pin, (mpg_pin->mode.irq_mode = sys.mpg_mode ? IRQ_Mode_Rising : IRQ_Mode_Falling));
 }
@@ -1249,7 +1249,7 @@ static void mpg_enable (void *data)
     if(sys.mpg_mode == DIGITAL_IN(MPG_MODE_PORT, MPG_MODE_PIN))
         stream_mpg_enable(true);
 
-    hal.port.register_interrupt_handler(mpg_port, mpg_pin->mode.irq_mode = sys.mpg_mode ? IRQ_Mode_Rising : IRQ_Mode_Falling, aux_irq_handler);
+    ioport_enable_irq(mpg_port, mpg_pin->mode.irq_mode = sys.mpg_mode ? IRQ_Mode_Rising : IRQ_Mode_Falling, aux_irq_handler);
 
 //    PIO_EnableInterrupt(mpg_pin, (mpg_pin->mode.irq_mode = sys.mpg_mode ? IRQ_Mode_Rising : IRQ_Mode_Falling));
 }
@@ -1279,7 +1279,7 @@ static void aux_irq_handler (uint8_t port, bool state)
         }
         signals.mask |= aux_in->signal.mask;
         if(aux_in->irq_mode == IRQ_Mode_Change)
-            signals.deasserted = hal.port.wait_on_input(Port_Digital, aux_in->port, WaitMode_Immediate, 0.0f) == 0;
+            signals.deasserted = ioport_wait_on_input(Port_Digital, aux_in->port, WaitMode_Immediate, 0.0f) == 0;
     }
 
     if(signals.mask) {
